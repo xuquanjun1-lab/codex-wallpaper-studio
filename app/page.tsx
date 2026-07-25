@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 
 type Theme = {
   id: string;
@@ -47,6 +47,8 @@ const themes: Theme[] = [
 ];
 
 export default function Home() {
+  const [introVisible, setIntroVisible] = useState(true);
+  const [introLeaving, setIntroLeaving] = useState(false);
   const [generatedTheme, setGeneratedTheme] = useState<Theme | null>(null);
   const availableThemes = useMemo(
     () => generatedTheme ? [generatedTheme, ...themes] : themes,
@@ -73,6 +75,21 @@ export default function Home() {
   const [generating, setGenerating] = useState(false);
   const [generationError, setGenerationError] = useState("");
   const fileInputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const leaveTimer = window.setTimeout(() => setIntroLeaving(true), reducedMotion ? 150 : 2300);
+    const removeTimer = window.setTimeout(() => setIntroVisible(false), reducedMotion ? 250 : 2900);
+    return () => {
+      window.clearTimeout(leaveTimer);
+      window.clearTimeout(removeTimer);
+    };
+  }, []);
+
+  function skipIntro() {
+    setIntroLeaving(true);
+    window.setTimeout(() => setIntroVisible(false), 420);
+  }
 
   function selectTheme(theme: Theme) {
     setSelectedId(theme.id);
@@ -174,6 +191,35 @@ export default function Home() {
 
   return (
     <main className="studio-shell" style={{ "--accent": accent } as React.CSSProperties}>
+      {introVisible && (
+        <div className={`site-intro ${introLeaving ? "is-leaving" : ""}`} aria-label="Codex Wallpaper Studio 正在启动">
+          <div className="intro-grid" />
+          <div className="intro-beam intro-beam-one" />
+          <div className="intro-beam intro-beam-two" />
+          <div className="intro-orbit">
+            <i /><i /><i />
+          </div>
+          <div className="intro-core">
+            <div className="intro-monogram">
+              <span>C</span>
+              <i className="intro-crosshair horizontal" />
+              <i className="intro-crosshair vertical" />
+            </div>
+            <div className="intro-copy">
+              <span className="intro-kicker">INITIALIZING VISUAL SYSTEM</span>
+              <h1>CODEX <b>WALLPAPER</b> STUDIO</h1>
+              <div className="intro-progress"><i /></div>
+              <div className="intro-status">
+                <span>THEME ENGINE</span>
+                <span>AI GENERATOR</span>
+                <span>READY</span>
+              </div>
+            </div>
+          </div>
+          <button className="intro-skip" onClick={skipIntro}>跳过动画 <span>↗</span></button>
+          <div className="intro-scanline" />
+        </div>
+      )}
       <header className="topbar">
         <div className="brand">
           <span className="brand-mark" aria-hidden="true">C</span>
