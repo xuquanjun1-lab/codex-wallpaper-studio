@@ -14,11 +14,11 @@ type Theme = {
 const themes: Theme[] = [
   {
     id: "velocity",
-    name: "Velocity GT",
-    label: "GT CONTROL",
-    image: "/themes/velocity.jpg",
-    accent: "#ff6534",
-    description: "雨后维修区、冷峻金属与橙红赛道灯。",
+    name: "Lamborghini Nocturne",
+    label: "NIGHT CIRCUIT",
+    image: "/themes/velocity.png",
+    accent: "#ff4b26",
+    description: "雨夜赛道、黑色兰博基尼与炽烈的红色尾灯。",
   },
   {
     id: "alpine",
@@ -38,11 +38,11 @@ const themes: Theme[] = [
   },
   {
     id: "iron",
-    name: "Iron Discipline",
-    label: "NO EXCUSES",
-    image: "/themes/iron.jpg",
-    accent: "#e5a44c",
-    description: "硬核训练空间、深黑器械与克制的暖光。",
+    name: "Midnight Observatory",
+    label: "DEEP SPACE",
+    image: "/themes/observatory.png",
+    accent: "#8ca9ff",
+    description: "云海之上的深夜天文台、远行星与浩瀚银河。",
   },
 ];
 
