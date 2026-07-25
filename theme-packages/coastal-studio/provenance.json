@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "createdAt": "2026-07-25T06:43:13.236Z",
+  "idea": "Minimal coastal studio with calm grey-blue ocean, quiet architectural curves and highly readable glass interface",
+  "references": [
+    "repository:public/themes/coastal-studio.png"
+  ],
+  "assets": {
+    "background.png": {
+      "source": "pending-generation"
+    }
+  }
+}

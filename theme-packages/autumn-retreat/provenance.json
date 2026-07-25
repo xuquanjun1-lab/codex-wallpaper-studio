@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "createdAt": "2026-07-25T06:43:13.132Z",
+  "idea": "Warm autumn mountain retreat with a quiet wood study, soft mist, readable glass interface, focal detail on the right",
+  "references": [
+    "repository:public/themes/autumn-retreat.png"
+  ],
+  "assets": {
+    "background.png": {
+      "source": "pending-generation"
+    }
+  }
+}

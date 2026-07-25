@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 2,
+  "id": "theme-autumn-retreat",
+  "name": "Autumn Retreat",
+  "brandSubtitle": "CODEX THEME CREATOR",
+  "tagline": "Warm autumn mountain retreat with a quiet wood study, soft mist, readable glass interface, focal detail on the right",
+  "projectPrefix": "PROJECT ·",
+  "projectLabel": "SELECT PROJECT",
+  "statusText": "SYSTEM / READY",
+  "quote": "FOCUS. BUILD. SHIP.",
+  "image": "background.png",
+  "appearance": "dark",
+  "colors": {
+    "background": "#0c1416",
+    "panel": "#172225",
+    "panelAlt": "#203034",
+    "accent": "#76b89d",
+    "accentAlt": "#9bcbb7",
+    "secondary": "#78aeca",
+    "highlight": "#d4c176",
+    "text": "#f0f5f3",
+    "muted": "#a4b2ae",
+    "line": "rgba(118, 184, 157, .26)"
+  },
+  "art": {
+    "safeArea": "left",
+    "taskMode": "ambient",
+    "focusX": 0.76,
+    "focusY": 0.5
+  },
+  "ui": {
+    "profile": "glass-studio",
+    "density": "comfortable",
+    "radius": 8,
+    "routes": {
+      "home": {
+        "surface": "smoked",
+        "opacity": 0.54
+      },
+      "task": {
+        "surface": "glass-readable",
+        "opacity": 0.86
+      }
+    }
+  },
+  "decorations": [
+    {
+      "type": "masthead",
+      "slot": "home-top",
+      "text": "Autumn Retreat",
+      "interactive": false
+    },
+    {
+      "type": "status-strip",
+      "slot": "home-bottom",
+      "text": "SYSTEM STATUS / READY",
+      "interactive": false
+    }
+  ]
+}
