@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "createdAt": "2026-07-25T06:43:13.460Z",
+  "idea": "Deep night observatory above clouds, subtle stars, cool blue glass interface with quiet left content area",
+  "references": [
+    "repository:public/themes/observatory.png"
+  ],
+  "assets": {
+    "background.png": {
+      "source": "pending-generation"
+    }
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "createdAt": "2026-07-25T06:43:13.335Z",
+  "idea": "Dark cinematic Lamborghini track night, red performance accents, industrial racing interface and readable dark panels",
+  "references": [
+    "repository:public/themes/velocity.png"
+  ],
+  "assets": {
+    "background.png": {
+      "source": "pending-generation"
+    }
+  }
+}

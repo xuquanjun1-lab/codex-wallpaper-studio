@@ -1,0 +1,51 @@
+name: Build cross-platform theme packages
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Validate installers and theme payloads
+        run: |
+          bash -n install-macos.sh restore-macos.sh
+          for theme in autumn-retreat coastal-studio lamborghini-night observatory-night; do
+            node runtime/engine/macos/scripts/injector.mjs \
+              --check-payload \
+              --theme-dir "theme-packages/$theme"
+          done
+
+      - name: Build Windows ZIP
+        run: |
+          mkdir -p dist/windows
+          cp install-windows.ps1 restore-windows.ps1 README.md NOTICE.md dist/windows/
+          cp -R runtime theme-packages dist/windows/
+          cd dist/windows
+          zip -r ../codex-wallpaper-studio-windows.zip .
+
+      - name: Build macOS ZIP
+        run: |
+          mkdir -p dist/macos/runtime/engine
+          cp install-macos.sh restore-macos.sh README.md NOTICE.md dist/macos/
+          cp -R runtime/engine/macos dist/macos/runtime/engine/
+          cp -R theme-packages dist/macos/
+          chmod +x dist/macos/install-macos.sh dist/macos/restore-macos.sh
+          cd dist/macos
+          zip -r --symlinks ../codex-wallpaper-studio-macos.zip .
+
+      - name: Publish release assets
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            dist/codex-wallpaper-studio-windows.zip
+            dist/codex-wallpaper-studio-macos.zip

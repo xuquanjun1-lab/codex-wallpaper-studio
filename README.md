@@ -1,55 +1,94 @@
 # Codex Wallpaper Studio
 
-一个为 Codex Desktop 设计的沉浸式壁纸工作室。你可以浏览预设背景、输入提示词构思新壁纸，并上传参考图体验自定义背景创作流程。
+下载后可直接安装到 Codex Desktop 的跨平台主题包，支持 Windows 与 macOS。
 
-线上演示：[codex-wallpaper-studio.xuquanjun1.chatgpt.site](https://codex-wallpaper-studio.xuquanjun1.chatgpt.site)
+> 这是非官方社区项目，与 OpenAI 无隶属或背书关系。安装前建议关闭 Codex；恢复脚本会保留已保存的主题库。
 
-## 壁纸展示
+## 直接下载
 
-### Autumn Retreat
+- [下载 Windows 版本](https://github.com/xuquanjun1-lab/codex-wallpaper-studio/releases/latest/download/codex-wallpaper-studio-windows.zip)
+- [下载 macOS 版本](https://github.com/xuquanjun1-lab/codex-wallpaper-studio/releases/latest/download/codex-wallpaper-studio-macos.zip)
+- [查看全部 Releases](https://github.com/xuquanjun1-lab/codex-wallpaper-studio/releases)
+
+## Windows 安装
+
+1. 下载并解压 Windows ZIP。
+2. 在解压目录中右键打开 PowerShell。
+3. 运行：
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\install-windows.ps1
+```
+
+选择其他预设：
+
+```powershell
+.\install-windows.ps1 -ThemeId theme-lamborghini-night
+```
+
+仅安装、不立即启用：
+
+```powershell
+.\install-windows.ps1 -NoActivate
+```
+
+恢复 Codex 默认外观：
+
+```powershell
+.\restore-windows.ps1
+```
+
+## macOS 安装
+
+1. 下载并解压 macOS ZIP。
+2. 打开“终端”，进入解压目录。
+3. 运行：
+
+```bash
+chmod +x install-macos.sh restore-macos.sh
+./install-macos.sh
+```
+
+选择其他预设：
+
+```bash
+./install-macos.sh preset-observatory-night
+```
+
+恢复 Codex 默认外观：
+
+```bash
+./restore-macos.sh
+```
+
+## 内置主题
+
+| 主题 | Windows ID | macOS ID |
+|---|---|---|
+| Autumn Retreat | `theme-autumn-retreat` | `preset-autumn-retreat` |
+| Coastal Studio | `theme-coastal-studio` | `preset-coastal-studio` |
+| Lamborghini Night | `theme-lamborghini-night` | `preset-lamborghini-night` |
+| Observatory Night | `theme-observatory-night` | `preset-observatory-night` |
 
 ![Autumn Retreat](showcase/01-autumn-retreat.png)
-
-### Coastal Studio
-
 ![Coastal Studio](showcase/02-coastal-studio.png)
-
-### Lamborghini Night
-
 ![Lamborghini Night](showcase/03-lamborghini-night.png)
-
-### Observatory Night
-
 ![Observatory Night](showcase/04-observatory-night.png)
 
-全部演示原图均保存在 [`showcase`](showcase) 目录，网站实际使用的素材位于 [`public/themes`](public/themes)。
+## 从源码安装
 
-## 本地运行
-
-需要 Node.js `>=22.13.0`。
+克隆仓库后，直接运行对应平台安装脚本即可：
 
 ```bash
-npm install
-npm run dev
+git clone https://github.com/xuquanjun1-lab/codex-wallpaper-studio.git
+cd codex-wallpaper-studio
 ```
 
-构建生产版本：
+主题包位于 `theme-packages/`，平台运行时位于 `runtime/engine/`。
 
-```bash
-npm run build
-```
+## 验证状态
 
-## 主要功能
-
-- 酷炫的入场动画与沉浸式壁纸预览
-- 多套预设 Codex 背景
-- 提示词生成界面
-- 参考图上传入口
-- 响应式桌面与移动端布局
-
-## 技术栈
-
-- Next.js / React
-- TypeScript
-- vinext
-- Cloudflare-compatible runtime
+- `created`: 四套主题均已编译为 schema v2 包。
+- `installed`: 运行对应安装脚本后写入当前用户的主题库。
+- `active`: 安装器默认激活 Autumn Retreat，也可通过参数选择其他主题。
+- `verified`: Windows 与 macOS 的真实界面可读性需要在对应设备上启动 Codex 后完成最终确认。

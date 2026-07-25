@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 2,
+  "id": "theme-lamborghini-night",
+  "name": "Lamborghini Night",
+  "brandSubtitle": "CODEX THEME CREATOR",
+  "tagline": "Dark cinematic Lamborghini track night, red performance accents, industrial racing interface and readable dark panels",
+  "projectPrefix": "PROJECT ·",
+  "projectLabel": "SELECT PROJECT",
+  "statusText": "SYSTEM / READY",
+  "quote": "FOCUS. BUILD. SHIP.",
+  "image": "background.png",
+  "appearance": "dark",
+  "colors": {
+    "background": "#080b0e",
+    "panel": "#15191e",
+    "panelAlt": "#20262d",
+    "accent": "#f15a24",
+    "accentAlt": "#ff8753",
+    "secondary": "#60b7c8",
+    "highlight": "#f6c85f",
+    "text": "#f4f6f8",
+    "muted": "#a8afb8",
+    "line": "rgba(241, 90, 36, .30)"
+  },
+  "art": {
+    "safeArea": "left",
+    "taskMode": "ambient",
+    "focusX": 0.76,
+    "focusY": 0.5
+  },
+  "ui": {
+    "profile": "gt-control",
+    "density": "compact",
+    "radius": 6,
+    "routes": {
+      "home": {
+        "surface": "smoked",
+        "opacity": 0.54
+      },
+      "task": {
+        "surface": "glass-readable",
+        "opacity": 0.86
+      }
+    }
+  },
+  "decorations": [
+    {
+      "type": "masthead",
+      "slot": "home-top",
+      "text": "Lamborghini Night",
+      "interactive": false
+    },
+    {
+      "type": "status-strip",
+      "slot": "home-bottom",
+      "text": "SYSTEM STATUS / READY",
+      "interactive": false
+    }
+  ]
+}
