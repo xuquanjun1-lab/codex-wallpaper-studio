@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 
 type Theme = {
   id: string;
@@ -47,10 +47,15 @@ const themes: Theme[] = [
 ];
 
 export default function Home() {
+  const [generatedTheme, setGeneratedTheme] = useState<Theme | null>(null);
+  const availableThemes = useMemo(
+    () => generatedTheme ? [generatedTheme, ...themes] : themes,
+    [generatedTheme],
+  );
   const [selectedId, setSelectedId] = useState("velocity");
   const selected = useMemo(
-    () => themes.find((theme) => theme.id === selectedId) ?? themes[0],
-    [selectedId],
+    () => availableThemes.find((theme) => theme.id === selectedId) ?? availableThemes[0],
+    [availableThemes, selectedId],
   );
   const [blur, setBlur] = useState(1);
   const [dim, setDim] = useState(36);
@@ -58,6 +63,16 @@ export default function Home() {
   const [accent, setAccent] = useState(selected.accent);
   const [route, setRoute] = useState<"home" | "task">("home");
   const [notice, setNotice] = useState("");
+  const [generatorOpen, setGeneratorOpen] = useState(false);
+  const [prompt, setPrompt] = useState("");
+  const [apiKey, setApiKey] = useState("");
+  const [reference, setReference] = useState<File | null>(null);
+  const [referenceUrl, setReferenceUrl] = useState("");
+  const [style, setStyle] = useState("cinematic");
+  const [quality, setQuality] = useState("medium");
+  const [generating, setGenerating] = useState(false);
+  const [generationError, setGenerationError] = useState("");
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   function selectTheme(theme: Theme) {
     setSelectedId(theme.id);
@@ -93,6 +108,70 @@ export default function Home() {
     setNotice("主题配置已导出。");
   }
 
+  function useReference(file: File | null) {
+    if (referenceUrl) URL.revokeObjectURL(referenceUrl);
+    if (!file) {
+      setReference(null);
+      setReferenceUrl("");
+      return;
+    }
+    if (!file.type.startsWith("image/")) {
+      setGenerationError("请选择 JPG、PNG 或 WebP 图片。");
+      return;
+    }
+    if (file.size > 12 * 1024 * 1024) {
+      setGenerationError("参考图不能超过 12 MB。");
+      return;
+    }
+    setReference(file);
+    setReferenceUrl(URL.createObjectURL(file));
+    setGenerationError("");
+  }
+
+  async function generateWallpaper() {
+    if (!prompt.trim()) {
+      setGenerationError("先描述你想生成的壁纸。");
+      return;
+    }
+    if (!apiKey.trim()) {
+      setGenerationError("请输入 OpenAI API Key；密钥只用于本次生成。");
+      return;
+    }
+    setGenerating(true);
+    setGenerationError("");
+    try {
+      const form = new FormData();
+      form.set("prompt", prompt.trim());
+      form.set("style", style);
+      form.set("quality", quality);
+      if (reference) form.set("reference", reference);
+      const response = await fetch("/api/generate", {
+        method: "POST",
+        headers: { "x-openai-key": apiKey.trim() },
+        body: form,
+      });
+      const body = await response.json() as { image?: string; error?: string };
+      if (!response.ok || !body.image) throw new Error(body.error || "生成失败，请稍后重试。");
+      const custom: Theme = {
+        id: "ai-generated",
+        name: "AI Generated",
+        label: "CUSTOM / GPT IMAGE 2",
+        image: body.image,
+        accent: "#8ca9ff",
+        description: prompt.trim(),
+      };
+      setGeneratedTheme(custom);
+      setSelectedId(custom.id);
+      setAccent(custom.accent);
+      setNotice("AI 壁纸已生成并载入预览。");
+      setGeneratorOpen(false);
+    } catch (error) {
+      setGenerationError(error instanceof Error ? error.message : "生成失败，请稍后重试。");
+    } finally {
+      setGenerating(false);
+    }
+  }
+
   return (
     <main className="studio-shell" style={{ "--accent": accent } as React.CSSProperties}>
       <header className="topbar">
@@ -105,6 +184,7 @@ export default function Home() {
         </div>
         <div className="top-actions">
           <span className="status-dot"><i /> Preview ready</span>
+          <button className="ghost-button ai-entry" onClick={() => setGeneratorOpen(true)}>✦ AI 生成</button>
           <button className="ghost-button" onClick={exportPreset}>导出配置</button>
           <button className="primary-button" onClick={savePreset}>保存方案</button>
         </div>
@@ -117,9 +197,14 @@ export default function Home() {
             <b>{themes.length}</b>
           </div>
           <p className="panel-intro">选择一套视觉基底，再用右侧控制台调整最终观感。</p>
+          <button className="create-wallpaper-button" onClick={() => setGeneratorOpen(true)}>
+            <span>✦</span>
+            <div><strong>生成你的壁纸</strong><small>提示词或参考图</small></div>
+            <b>→</b>
+          </button>
 
           <div className="theme-list" role="listbox" aria-label="预设背景">
-            {themes.map((theme, index) => (
+            {availableThemes.map((theme, index) => (
               <button
                 key={theme.id}
                 className={`theme-card ${selected.id === theme.id ? "is-active" : ""}`}
@@ -274,6 +359,113 @@ export default function Home() {
           <p className="safe-note">网页版仅生成主题配置，不会修改你的 Codex 安装。</p>
         </aside>
       </div>
+
+      {generatorOpen && (
+        <div className="generator-backdrop" role="presentation" onMouseDown={(event) => {
+          if (event.target === event.currentTarget && !generating) setGeneratorOpen(false);
+        }}>
+          <section className="generator-modal" role="dialog" aria-modal="true" aria-labelledby="generator-title">
+            <header>
+              <div>
+                <span className="eyebrow">GPT IMAGE 2 / WALLPAPER LAB</span>
+                <h2 id="generator-title">生成你的 Codex 背景</h2>
+                <p>输入一个画面想法，也可以加入参考图来控制构图、氛围或主体。</p>
+              </div>
+              <button aria-label="关闭生成器" disabled={generating} onClick={() => setGeneratorOpen(false)}>×</button>
+            </header>
+
+            <div className="generator-grid">
+              <div className="generator-form">
+                <label className="prompt-field">
+                  <span>描述想要的画面</span>
+                  <textarea
+                    value={prompt}
+                    maxLength={1200}
+                    onChange={(event) => setPrompt(event.target.value)}
+                    placeholder="例如：雨后的东京高架桥，一辆银色超跑停在右侧，深蓝夜景，电影感，左侧保持简洁便于放置界面…"
+                  />
+                  <small>{prompt.length} / 1200</small>
+                </label>
+
+                <div className="style-field">
+                  <span>视觉风格</span>
+                  <div>
+                    {[
+                      ["cinematic", "电影写实"],
+                      ["concept", "概念艺术"],
+                      ["minimal", "极简氛围"],
+                      ["anime", "动画场景"],
+                    ].map(([value, label]) => (
+                      <button key={value} className={style === value ? "active" : ""} onClick={() => setStyle(value)}>{label}</button>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="generation-options">
+                  <label>
+                    <span>输出质量</span>
+                    <select value={quality} onChange={(event) => setQuality(event.target.value)}>
+                      <option value="low">快速草图</option>
+                      <option value="medium">标准质量</option>
+                      <option value="high">精细成图</option>
+                    </select>
+                  </label>
+                  <label>
+                    <span>画幅</span>
+                    <select disabled value="1536x1024"><option>横向壁纸 · 1536 × 1024</option></select>
+                  </label>
+                </div>
+
+                <label className="key-field">
+                  <span>OpenAI API Key</span>
+                  <input type="password" autoComplete="off" value={apiKey} onChange={(event) => setApiKey(event.target.value)} placeholder="sk-…" />
+                  <small>不会保存到浏览器或网站数据库，只用于当前请求。</small>
+                </label>
+              </div>
+
+              <div className="reference-column">
+                <span className="field-label">参考图片（可选）</span>
+                <input ref={fileInputRef} hidden type="file" accept="image/png,image/jpeg,image/webp" onChange={(event) => useReference(event.target.files?.[0] || null)} />
+                {referenceUrl ? (
+                  <div className="reference-preview">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={referenceUrl} alt="已选择的参考图" />
+                    <div><span>{reference?.name}</span><button onClick={() => useReference(null)}>移除</button></div>
+                  </div>
+                ) : (
+                  <button
+                    className="upload-zone"
+                    onClick={() => fileInputRef.current?.click()}
+                    onDragOver={(event) => event.preventDefault()}
+                    onDrop={(event) => {
+                      event.preventDefault();
+                      useReference(event.dataTransfer.files?.[0] || null);
+                    }}
+                  >
+                    <b>＋</b>
+                    <strong>放入一张参考图</strong>
+                    <span>点击选择或拖到这里</span>
+                    <small>PNG / JPG / WebP · 最大 12 MB</small>
+                  </button>
+                )}
+                <div className="reference-tip">
+                  <b>参考图会影响什么？</b>
+                  <p>模型会参考它的主体、构图和视觉语言，再结合你的提示词生成全新壁纸。</p>
+                </div>
+              </div>
+            </div>
+
+            <footer>
+              <div className={generationError ? "generation-message error" : "generation-message"}>
+                {generationError || "建议把主要视觉放在右侧，并让左侧保持低细节。"}
+              </div>
+              <button className="generate-button" disabled={generating} onClick={generateWallpaper}>
+                {generating ? <><i /> 正在生成，通常需要几十秒…</> : <>✦ 生成背景图</>}
+              </button>
+            </footer>
+          </section>
+        </div>
+      )}
     </main>
   );
 }
