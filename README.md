@@ -10,6 +10,16 @@
 - [下载 macOS 版本](https://github.com/xuquanjun1-lab/codex-wallpaper-studio/releases/latest/download/codex-wallpaper-studio-macos.zip)
 - [查看全部 Releases](https://github.com/xuquanjun1-lab/codex-wallpaper-studio/releases)
 
+### 浏览器显示“下载错误”
+
+部分内置浏览器或网络环境会在跳转到 GitHub Release CDN 时中断。Windows 用户可以在 PowerShell 中使用备用直下命令：
+
+```powershell
+curl.exe -L --fail --retry 3 -o "$HOME\Downloads\codex-wallpaper-studio-windows.zip" "https://github.com/xuquanjun1-lab/codex-wallpaper-studio/releases/latest/download/codex-wallpaper-studio-windows.zip"
+```
+
+下载后，到“下载”文件夹解压即可。也可以打开 [Release 页面](https://github.com/xuquanjun1-lab/codex-wallpaper-studio/releases/latest)，在 Assets 区域重新下载。
+
 ## Windows 安装
 
 1. 下载并解压 Windows ZIP。
